@@ -14,6 +14,8 @@ A web build has no system fonts, so without them text in these scripts shows as 
 
 | Family | Styles | For | License |
 | --- | --- | --- | --- |
+| Smiley Sans | Oblique | Simplified Chinese display titles | [OFL-1.1](fonts/smiley-sans/OFL.txt) |
+| Screen Sans SC | Regular, Bold | Simplified Chinese, GB 2312 subset of IBM Plex Sans SC | [OFL-1.1](fonts/screen-sans-sc/OFL.txt) |
 | Droid Sans Fallback | Regular | Simplified and Traditional Chinese, Japanese kana (sans) | [Apache-2.0](fonts/droid-sans-fallback/LICENSE) |
 | Inter | Regular (variable: weight, optical size) | Latin, Cyrillic, Greek (sans) | [OFL-1.1](fonts/inter/OFL.txt) |
 | Lora | Regular (variable: weight) | Latin, Cyrillic (serif) | [OFL-1.1](fonts/lora/OFL.txt) |
