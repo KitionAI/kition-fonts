@@ -35,7 +35,7 @@ A web build has no system fonts, so without them text in these scripts shows as 
 | NanumGothic | Regular | Korean Hangul, all 11,172 syllables; no Hanja (sans) | [OFL-1.1](fonts/nanum-gothic/OFL.txt) |
 
 Each font's license file sits next to it in `fonts/<family>/`; Droid Sans Fallback also keeps its
-upstream `NOTICE`. `fonts/manifest.txt` lists every file, one per line, with its family, style,
+upstream `NOTICE`. `fonts/manifest.txt` lists every shared font file, one per line, with its family, style,
 scripts, license, license file, SHA-256 and pinned source (its header comment names the fields).
 [ATTRIBUTION.md](ATTRIBUTION.md) names each font's authors and the exact source it came from.
 
@@ -48,7 +48,7 @@ draw on Source Han letterforms. Hanazono Mincho's OFL option reserves its name, 
 state a license. Google Fonts' only Simplified Chinese serif is Noto Serif SC (Source Han Serif).
 
 The Japanese faces are BIZ UDPGothic and BIZ UDMincho, drawn by Type Bank and Morisawa, and
-Shippori Mincho, drawn by FONTDASU. Shippori Mincho is the one exception to the no-Adobe rule below
+Shippori Mincho, drawn by FONTDASU. In the shared catalogue, Shippori Mincho is the one exception to the no-Adobe rule below
 (owner decision, 2026-11-17): its kana are FONTDASU's own, but its kanji come from Genryu Mincho, which
 is derived from Adobe's Source Han Serif. It has no half-width katakana; BIZ UDMincho has them.
 
@@ -57,13 +57,21 @@ Its licence description names NHN instead of the licence, so its OFL comes from 
 it; the licence test lists that exception by file. The OFL reserves the name "NanumGothic" (and
 "Nanum"), so a modified or subset copy must be renamed.
 
+## Native Photo text
+
+Photo can load **Noto Sans SC Regular** (weight 400, face index 0) from
+`photo/fonts/noto-sans-sc/NotoSansSC-Regular.otf` and distribute the adjacent `OFL.txt`.
+This is the upstream Simplified Chinese regional OTF, 8,331,336 bytes for one static weight.
+The [Photo manifest](photo/fonts/manifest.txt) uses the shared eight-field format and repository-relative paths.
+Photo opts in explicitly because other kits restrict Adobe-derived faces and bundle size.
+
 ## Rules
 
 - Only open licenses whose terms are proven by the source: Apache-2.0, OFL-1.1, or MIT.
-- Nothing from Adobe and nothing derived from Adobe's designs: no Source Han, Source Sans, or Source
+- The shared catalogue excludes Adobe fonts and derivatives: no Source Han, Source Sans, or Source
   Serif, and no Noto CJK, which is Source Han renamed. Some kit repositories forbid them outright.
   The one exception is Shippori Mincho, by owner decision; the test that checks names lists it by
-  file and name, and no other font may name Adobe.
+  file and name. The Photo catalogue permits the Noto Sans SC Regular file requested for native Photo text.
 - Every file has a manifest line, its license file next to it, and an attribution row.
 
 ## Build and test
@@ -72,9 +80,8 @@ it; the licence test lists that exception by file. The OFL reserves the name "Na
 cargo test
 ```
 
-The tests check every file's checksum and license, its family name, that no name is Adobe's (but
-for the named exception above), and that it has the characters of the scripts it is listed for (all 3,755 characters of GB 2312 level 1
-for Simplified Chinese).
+The tests check both catalogues for file checksums, licenses, family names, permitted Adobe credits,
+and script coverage. Every Simplified Chinese face covers all 3,755 characters of GB 2312 level 1.
 
 ## License
 

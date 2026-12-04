@@ -24,7 +24,16 @@ pub const MANIFEST: &str = include_str!("../fonts/manifest.txt");
 
 /// Every font of the manifest, in its order; an error names the first line that does not parse.
 pub fn fonts() -> Result<Vec<Font>, String> {
-    MANIFEST
+    parse_manifest(MANIFEST)
+}
+
+/// Additional fonts for native Photo builds, in the same format as the shared manifest.
+pub fn photo_fonts() -> Result<Vec<Font>, String> {
+    parse_manifest(include_str!("../photo/fonts/manifest.txt"))
+}
+
+fn parse_manifest(manifest: &'static str) -> Result<Vec<Font>, String> {
+    manifest
         .lines()
         .enumerate()
         .filter(|(_, line)| !line.trim().is_empty() && !line.starts_with('#'))
@@ -42,7 +51,8 @@ pub fn fonts() -> Result<Vec<Font>, String> {
 mod tests {
     #[test]
     fn the_manifest_parses() {
-        let fonts = super::fonts().unwrap();
+        let mut fonts = super::fonts().unwrap();
+        fonts.extend(super::photo_fonts().unwrap());
         assert!(!fonts.is_empty());
         assert!(fonts.iter().all(|font| font.sha256.len() == 64 && font.source.starts_with("https://")));
     }

@@ -1,0 +1,3 @@
+# Opt-in native Photo fonts. Paths are relative to the kition-fonts repository root.
+# family | style | file | scripts | licence | licence file | sha256 | source
+Noto Sans SC | Regular | photo/fonts/noto-sans-sc/NotoSansSC-Regular.otf | Hans | OFL-1.1 | photo/fonts/noto-sans-sc/OFL.txt | faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9 | https://github.com/notofonts/noto-cjk/blob/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf

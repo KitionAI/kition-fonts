@@ -12,18 +12,29 @@ fn read(file: &str) -> Vec<u8> {
     std::fs::read(root().join(file)).unwrap_or_else(|error| panic!("{file}: {error}"))
 }
 
+/// Exercise each catalogue entry with the same font-file checks.
+fn all_fonts() -> Vec<kition_fonts::Font> {
+    let shared = kition_fonts::fonts().unwrap();
+    let photo = kition_fonts::photo_fonts().unwrap();
+    for (fonts, directory) in [(&shared, "fonts"), (&photo, "photo/fonts")] {
+        for font in fonts {
+            assert!(Path::new(font.file).starts_with(directory), "{}", font.file);
+        }
+    }
+    shared.into_iter().chain(photo).collect()
+}
+
 /// Licences the fonts may have: open, and none of them Adobe's (see README.md).
 const LICENCES: &[&str] = &["Apache-2.0", "OFL-1.1", "MIT"];
 
 #[test]
 fn every_file_matches_its_checksum_and_has_its_licence() {
-    for font in kition_fonts::fonts().unwrap() {
+    for font in all_fonts() {
         let digest = Sha256::digest(read(font.file));
         let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
         assert_eq!(hex, font.sha256, "{}", font.file);
         assert!(LICENCES.contains(&font.licence), "{}: {}", font.file, font.licence);
         assert!(root().join(font.licence_file).is_file(), "{}", font.licence_file);
-        assert!(Path::new(font.file).starts_with("fonts"), "{}", font.file);
     }
 }
 
@@ -38,7 +49,7 @@ const UNSTATED_LICENCE_EXCEPTIONS: &[(&str, &str)] = &[("fonts/nanum-gothic/Nanu
 /// The font's own licence description (name 13) agrees with the manifest.
 #[test]
 fn every_font_states_the_licence_it_is_listed_with() {
-    for font in kition_fonts::fonts().unwrap() {
+    for font in all_fonts() {
         let bytes = read(font.file);
         let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
         let stated: Vec<String> = face.names().into_iter().filter(|name| name.name_id == 13).filter_map(|name| name.to_string()).collect();
@@ -62,11 +73,33 @@ fn every_font_states_the_licence_it_is_listed_with() {
 /// Shippori Mincho (owner decision 2026-11-17, an explicit exception to the README's no-Adobe rule):
 /// its kanji come from Genryu Mincho, a derivative of Adobe's Source Han Serif, so its manufacturer
 /// name credits Adobe. ATTRIBUTION.md states that lineage.
-const ADOBE_NAME_EXCEPTIONS: &[(&str, &str)] = &[("fonts/shippori-mincho/ShipporiMincho-Regular.ttf", "FONTDASU / Google Inc. / but / Adobe")];
+/// Native Photo uses the upstream Noto Sans SC Regular whose metadata credits Adobe.
+const ADOBE_NAME_EXCEPTIONS: &[(&str, &str)] = &[
+    ("fonts/shippori-mincho/ShipporiMincho-Regular.ttf", "FONTDASU / Google Inc. / but / Adobe"),
+    (PHOTO_TEXT, "© 2014-2021 Adobe (http://www.adobe.com/)."),
+    (PHOTO_TEXT, "2.004;GOOG;NotoSansSC-Regular;ADOBE"),
+    (PHOTO_TEXT, "Adobe"),
+    (PHOTO_TEXT, "http://www.adobe.com/type/"),
+];
+
+const PHOTO_TEXT: &str = "photo/fonts/noto-sans-sc/NotoSansSC-Regular.otf";
+
+#[test]
+fn photo_text_resolves_to_a_static_regular_face() {
+    let font = kition_fonts::photo_fonts().unwrap().into_iter().find(|font| font.file == PHOTO_TEXT).unwrap();
+    assert_eq!((font.family, font.style), ("Noto Sans SC", "Regular"));
+    let bytes = read(font.file);
+    let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
+    assert!(face.is_regular() && !face.is_italic() && !face.is_variable());
+    assert_eq!(face.weight().to_number(), 400);
+    for ch in "『山间来信。』春天，三月上映0123456789".chars() {
+        assert!(face.glyph_index(ch).is_some(), "missing {ch}");
+    }
+}
 
 #[test]
 fn every_font_has_the_family_it_is_listed_as_and_no_adobe_name() {
-    for font in kition_fonts::fonts().unwrap() {
+    for font in all_fonts() {
         let bytes = read(font.file);
         let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
         let names: Vec<String> = face.names().into_iter().filter_map(|name| name.to_string()).collect();
@@ -83,7 +116,7 @@ fn every_font_has_the_family_it_is_listed_as_and_no_adobe_name() {
 /// its font.
 #[test]
 fn every_adobe_name_exception_is_a_name_of_a_listed_font() {
-    let fonts = kition_fonts::fonts().unwrap();
+    let fonts = all_fonts();
     for (file, name) in ADOBE_NAME_EXCEPTIONS {
         assert!(fonts.iter().any(|font| font.file == *file), "{file} is not in the manifest");
         let bytes = read(file);
@@ -122,7 +155,7 @@ const MISSING_SAMPLE_EXCEPTIONS: &[(&str, &str, &str)] = &[("fonts/shippori-minc
 
 #[test]
 fn every_font_covers_the_scripts_it_is_listed_for() {
-    let fonts = kition_fonts::fonts().unwrap();
+    let fonts = all_fonts();
     for font in &fonts {
         let bytes = read(font.file);
         let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
@@ -151,7 +184,7 @@ fn the_simplified_chinese_faces_cover_gb2312_level_one() {
     let level_one = include_str!("gb2312-level1.txt");
     let chars: Vec<char> = level_one.chars().filter(|c| !c.is_whitespace()).collect();
     assert_eq!(chars.len(), 3755);
-    for font in kition_fonts::fonts().unwrap().into_iter().filter(|font| font.scripts.contains(&"Hans")) {
+    for font in all_fonts().into_iter().filter(|font| font.scripts.contains(&"Hans")) {
         let bytes = read(font.file);
         let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
         let missing: String = chars.iter().filter(|&&c| face.glyph_index(c).is_none()).collect();
@@ -162,7 +195,7 @@ fn the_simplified_chinese_faces_cover_gb2312_level_one() {
 /// Hangul: every one of the 11,172 precomposed syllables (U+AC00 to U+D7A3).
 #[test]
 fn the_hangul_faces_cover_every_syllable() {
-    for font in kition_fonts::fonts().unwrap().into_iter().filter(|font| font.scripts.contains(&"Hang")) {
+    for font in all_fonts().into_iter().filter(|font| font.scripts.contains(&"Hang")) {
         let bytes = read(font.file);
         let face = ttf_parser::Face::parse(&bytes, 0).unwrap();
         let missing: String = ('\u{AC00}'..='\u{D7A3}').filter(|&c| face.glyph_index(c).is_none()).collect();

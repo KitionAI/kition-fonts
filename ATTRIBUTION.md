@@ -2,6 +2,7 @@
 
 | File | Family | Author | Source | Licence |
 | --- | --- | --- | --- | --- |
+| `photo/fonts/noto-sans-sc/NotoSansSC-Regular.otf` | Noto Sans SC Regular (native Photo) | © 2014–2021 Adobe, developed with Google | [Upstream regional OTF, Sans2.004](https://github.com/notofonts/noto-cjk/blob/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf) | OFL-1.1 (upstream [LICENSE](https://github.com/notofonts/noto-cjk/blob/523d033d6cb47f4a80c58a35753646f5c3608a78/LICENSE) copied to `photo/fonts/noto-sans-sc/OFL.txt`) |
 | `fonts/smiley-sans/SmileySans-Oblique.otf` | Smiley Sans | atelierAnchor | [Pinned source](https://github.com/atelier-anchor/smiley-sans/releases/download/v2.0.1/smiley-sans-v2.0.1.zip) | OFL-1.1 (`fonts/smiley-sans/OFL.txt`) |
 | `fonts/screen-sans-sc/ScreenSansSC-Bold.otf` | Screen Sans SC | IBM Corp. GB 2312 subset of IBM Plex Sans SC, renamed under the OFL | [Pinned source](https://github.com/IBM/plex/blob/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/otf/unhinted/IBMPlexSansSC-Bold.otf) | OFL-1.1 (`fonts/screen-sans-sc/OFL.txt`) |
 | `fonts/screen-sans-sc/ScreenSansSC-Regular.otf` | Screen Sans SC | IBM Corp. GB 2312 subset of IBM Plex Sans SC, renamed under the OFL | [Pinned source](https://github.com/IBM/plex/blob/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/otf/unhinted/IBMPlexSansSC-Regular.otf) | OFL-1.1 (`fonts/screen-sans-sc/OFL.txt`) |
@@ -40,7 +41,7 @@
 
 The OFL fonts are unmodified; only the variable fonts' file names differ from the source's (no brackets, so a web build can serve them by URL). Tinos' `OFL.txt` is not in google/fonts' directory at that commit; it is the project's own, from googlefonts/tinos commit `3b4482a99b80ea5fc75f187b1be3120a3f5905b3`. BIZ UDPGothic's `OFL.txt` is the one in google/fonts; its copyright line names the morisawa-biz-ud-mincho repository, as upstream's does (the font's own copyright notice names morisawa-biz-ud-gothic).
 
-Shippori Mincho is the one font here derived from an Adobe design, by owner decision (2026-11-17).
+Shippori Mincho is the one font in the shared catalogue derived from an Adobe design, by owner decision (2026-11-17).
 Its upstream README says its kanji are Genryu Mincho's, lightly modified (rounded stroke ends), and
 that Genryu Mincho is a derivative of Source Han Serif; both are OFL-1.1. Its kana, Latin and
 symbols are FONTDASU's own. Its `OFL.txt` reserves no font name.
